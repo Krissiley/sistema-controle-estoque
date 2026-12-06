@@ -1,7 +1,7 @@
 
 from flask import Flask, render_template_string, request, redirect, url_for, flash
 from produtos import cadastrar_produto, listar_produtos
-from movimentacoes import movimentar_estoque
+from movimentacoes import movimentar_estoque, listar_historico
 from consulta_estoque import verificar_estoque_baixo
 
 app = Flask(__name__)
@@ -315,6 +315,48 @@ HTML = """
                 <p>Nenhum produto com estoque baixo no momento.</p>
             {% endif %}
         </section>
+
+        <section class="cartao">
+            <h2>Histórico de movimentações</h2>
+
+            {% if historico %}
+                <div class="tabela">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Operação</th>
+                                <th>Quantidade</th>
+                                <th>Saldo anterior</th>
+                                <th>Saldo atual</th>
+                                <th>Data e horário</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in historico|reverse %}
+                                <tr>
+                                    <td>{{ item.produto }}</td>
+                                    <td>
+                                        {% if item.tipo == "entrada" %}
+                                            Entrada
+                                        {% else %}
+                                            Saída
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.quantidade }}</td>
+                                    <td>{{ item.quantidade_anterior }}</td>
+                                    <td>{{ item.quantidade_atual }}</td>
+                                    <td>{{ item.data_hora }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>Nenhuma movimentação registrada até o momento.</p>
+            {% endif %}
+        </section>
     </main>
 
     <footer>
@@ -382,11 +424,13 @@ def inicio():
 
     produtos = listar_produtos()
     alertas = verificar_estoque_baixo()
+    historico = listar_historico()
 
     return render_template_string(
         HTML,
         produtos=produtos,
-        alertas=alertas
+        alertas=alertas,
+        historico=historico
     )
 
 
