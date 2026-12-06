@@ -1,0 +1,40 @@
+
+name: Testes automatizados - Controle de Estoque
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar ferramentas de teste
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest coverage
+
+      - name: Executar testes e medir cobertura
+        run: |
+          coverage run --source=produtos,movimentacoes,consulta_estoque -m pytest
+          coverage report -m
+
+        # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
+        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+    - name: Test with pytest
+      run: |
+        pytest
