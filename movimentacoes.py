@@ -1,5 +1,8 @@
 
+from datetime import datetime
 from produtos import produtos
+
+historico_movimentacoes = []
 
 
 def movimentar_estoque(id_produto, tipo, quantidade):
@@ -20,14 +23,33 @@ def movimentar_estoque(id_produto, tipo, quantidade):
 
     for produto in produtos:
         if produto["id"] == id_produto:
+            quantidade_anterior = produto["quantidade"]
+
             if tipo == "entrada":
                 produto["quantidade"] += quantidade
-                return "Entrada registrada com sucesso."
+                mensagem = "Entrada registrada com sucesso."
 
-            if quantidade > produto["quantidade"]:
-                return "Estoque insuficiente."
+            else:
+                if quantidade > produto["quantidade"]:
+                    return "Estoque insuficiente."
 
-            produto["quantidade"] -= quantidade
-            return "Saída registrada com sucesso."
+                produto["quantidade"] -= quantidade
+                mensagem = "Saída registrada com sucesso."
+
+            historico_movimentacoes.append({
+                "id_produto": produto["id"],
+                "produto": produto["nome"],
+                "tipo": tipo,
+                "quantidade": quantidade,
+                "quantidade_anterior": quantidade_anterior,
+                "quantidade_atual": produto["quantidade"],
+                "data_hora": datetime.now().strftime("%d/%m/%Y %H:%M")
+            })
+
+            return mensagem
 
     return "Produto não encontrado."
+
+
+def listar_historico():
+    return historico_movimentacoes
